@@ -1,0 +1,6 @@
+langgraph==1.2.25
+anthropic==2.18.0
+pydantic==2.14.4
+python-dotenv==1.2.4
+streamlit==1.68.0
+pytest==9.2.0
