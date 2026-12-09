@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 700" width="760" height="700" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>Interview practice coach: LangGraph workflow</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1B2541"/>
+    </marker>
+    <marker id="arrow-cond" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3149A3"/>
+    </marker>
+    <style>
+      .node { stroke: #1B2541; stroke-width: 1.5; }
+      .llm { fill: #E6E9F8; }
+      .pause { fill: #FDEBD3; }
+      .plain { fill: #FFFFFF; }
+      .terminal { fill: #1B2541; }
+      .name { font-size: 15px; font-weight: 600; fill: #1B2541; text-anchor: middle; font-family: Consolas, Menlo, monospace; }
+      .sub { font-size: 11.5px; fill: #495572; text-anchor: middle; }
+      .term { font-size: 13px; font-weight: 600; fill: #FFFFFF; text-anchor: middle; font-family: Consolas, Menlo, monospace; }
+      .edge { fill: none; stroke: #1B2541; stroke-width: 1.5; }
+      .cond { fill: none; stroke: #3149A3; stroke-width: 1.5; stroke-dasharray: 6 4; }
+      .label { font-size: 11.5px; fill: #3149A3; }
+      .note { font-size: 12px; fill: #495572; }
+      .heading { font-size: 18px; font-weight: 600; fill: #1B2541; }
+    </style>
+  </defs>
+
+  <rect width="760" height="700" fill="#F8F9FB"/>
+  <text x="380" y="30" class="heading" text-anchor="middle">Interview practice coach: LangGraph workflow</text>
+
+  <!-- __start__ -->
+  <rect x="320" y="50" width="100" height="32" rx="16" class="node terminal"/>
+  <text x="370" y="71" class="term">START</text>
+
+  <!-- plan -->
+  <rect x="260" y="110" width="220" height="58" rx="8" class="node llm"/>
+  <text x="370" y="134" class="name">plan</text>
+  <text x="370" y="154" class="sub">Claude picks 3 skills + 3 questions</text>
+
+  <!-- await_answer -->
+  <rect x="260" y="205" width="220" height="58" rx="8" class="node pause"/>
+  <text x="370" y="229" class="name">await_answer</text>
+  <text x="370" y="249" class="sub">interrupt(): wait for the candidate</text>
+
+  <!-- review -->
+  <rect x="260" y="305" width="220" height="58" rx="8" class="node llm"/>
+  <text x="370" y="329" class="name">review</text>
+  <text x="370" y="349" class="sub">Claude: is a follow-up needed?</text>
+
+  <!-- follow_up -->
+  <rect x="70" y="450" width="180" height="58" rx="8" class="node plain"/>
+  <text x="160" y="474" class="name">follow_up</text>
+  <text x="160" y="494" class="sub">ask Claude's follow-up question</text>
+
+  <!-- advance -->
+  <rect x="290" y="450" width="160" height="58" rx="8" class="node plain"/>
+  <text x="370" y="474" class="name">advance</text>
+  <text x="370" y="494" class="sub">move to the next topic</text>
+
+  <!-- feedback -->
+  <rect x="500" y="450" width="220" height="58" rx="8" class="node llm"/>
+  <text x="610" y="474" class="name">feedback</text>
+  <text x="610" y="494" class="sub">Claude writes report; quote verified</text>
+
+  <!-- __end__ -->
+  <rect x="560" y="565" width="100" height="32" rx="16" class="node terminal"/>
+  <text x="610" y="586" class="term">END</text>
+
+  <!-- straight edges -->
+  <path d="M370,82 L370,108" class="edge" marker-end="url(#arrow)"/>
+  <path d="M370,168 L370,203" class="edge" marker-end="url(#arrow)"/>
+  <path d="M370,263 L370,303" class="edge" marker-end="url(#arrow)"/>
+  <path d="M610,508 L610,563" class="edge" marker-end="url(#arrow)"/>
+
+  <!-- conditional edges from review (route) -->
+  <path d="M300,363 L180,448" class="cond" marker-end="url(#arrow-cond)"/>
+  <text x="238" y="392" class="label" text-anchor="end">follow-up needed and</text>
+  <text x="214" y="407" class="label" text-anchor="end">none asked for this topic</text>
+
+  <path d="M370,363 L370,448" class="cond" marker-end="url(#arrow-cond)"/>
+  <text x="378" y="410" class="label">topics left</text>
+
+  <path d="M440,363 L580,448" class="cond" marker-end="url(#arrow-cond)"/>
+  <text x="530" y="395" class="label">last topic done</text>
+
+  <!-- loops back to await_answer -->
+  <path d="M70,479 L40,479 L40,248 L258,248" class="edge" marker-end="url(#arrow)"/>
+  <path d="M370,508 L370,540 L20,540 L20,222 L258,222" class="edge" marker-end="url(#arrow)"/>
+  <text x="48" y="243" class="note">follow-up question</text>
+  <text x="48" y="217" class="note">next topic's question</text>
+
+  <!-- legend -->
+  <rect x="40" y="620" width="16" height="16" rx="3" class="node llm"/>
+  <text x="64" y="633" class="note">calls Claude</text>
+  <rect x="170" y="620" width="16" height="16" rx="3" class="node pause"/>
+  <text x="194" y="633" class="note">pauses for the user (checkpointed)</text>
+  <line x1="420" y1="628" x2="450" y2="628" class="cond"/>
+  <text x="458" y="633" class="note">conditional edge (route)</text>
+  <text x="40" y="668" class="note">At most one follow-up per topic, enforced in Python, so every interview has 3 to 6 answers.</text>
+</svg>
